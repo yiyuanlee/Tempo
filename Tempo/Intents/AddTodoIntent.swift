@@ -1,6 +1,5 @@
 import AppIntents
 import Foundation
-import SwiftData
 
 struct AddTodoIntent: AppIntent {
     static var title: LocalizedStringResource = "Add Todo"
@@ -25,34 +24,22 @@ struct AddTodoIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult & ReturnsValue<String> & ProvidesDialog {
-        let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else {
-            throw TempoIntentError.emptyTitle
-        }
-
-        let context = ModelContext(SharedModelContainer.shared)
-        let descriptor = FetchDescriptor<TodoItem>(
-            sortBy: [SortDescriptor(\.sortOrder, order: .reverse)]
-        )
-        let nextOrder = ((try? context.fetch(descriptor).first?.sortOrder) ?? 0) + 1
-
         var duration: TimeInterval?
         if let minutes = durationMinutes, minutes > 0 {
             duration = TimeInterval(minutes * 60)
         }
 
-        let item = TodoItem(
-            title: trimmed,
-            deadline: deadline,
-            estimatedDuration: duration,
-            sortOrder: nextOrder
+        let item = try TodoRepository.sharedStore().add(
+            TodoDraft(
+                title: title,
+                deadline: deadline,
+                estimatedDuration: duration
+            )
         )
-        context.insert(item)
-        try context.save()
 
         return .result(
             value: item.id.uuidString,
-            dialog: IntentDialog("已添加「\(trimmed)」")
+            dialog: IntentDialog("已添加「\(item.title)」")
         )
     }
 }

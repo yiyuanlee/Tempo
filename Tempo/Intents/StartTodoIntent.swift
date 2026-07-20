@@ -1,6 +1,5 @@
 import AppIntents
 import Foundation
-import SwiftData
 
 struct StartTodoIntent: AppIntent {
     static var title: LocalizedStringResource = "Start Todo"
@@ -16,22 +15,7 @@ struct StartTodoIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
-        let context = ModelContext(SharedModelContainer.shared)
-        let targetID = todo.id
-        let descriptor = FetchDescriptor<TodoItem>(
-            predicate: #Predicate { $0.id == targetID }
-        )
-        guard let item = try context.fetch(descriptor).first else {
-            throw TempoIntentError.notFound
-        }
-
-        guard item.estimatedDuration != nil else {
-            throw TempoIntentError.noDuration
-        }
-
-        item.start()
-        try context.save()
-
+        let item = try TodoRepository.sharedStore().start(id: todo.id)
         return .result(dialog: IntentDialog("已开始「\(item.title)」"))
     }
 }

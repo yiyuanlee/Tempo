@@ -20,6 +20,10 @@ struct AddEditTodoView: View {
     @State private var durationMinutes: Int = 30
     @State private var isStarted = false
 
+    private var repository: TodoRepository {
+        TodoRepository(context: modelContext)
+    }
+
     private var isEditing: Bool {
         if case .edit = mode { return true }
         return false
@@ -118,48 +122,24 @@ struct AddEditTodoView: View {
     }
 
     private func save() {
-        let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return }
+        let draft = TodoDraft(
+            title: title,
+            notes: notes,
+            deadline: hasDeadline ? deadline : nil,
+            estimatedDuration: hasDuration ? TimeInterval(durationMinutes * 60) : nil,
+            isStarted: hasDuration && isStarted
+        )
 
-        let duration: TimeInterval? = hasDuration ? TimeInterval(durationMinutes * 60) : nil
-        let deadlineValue: Date? = hasDeadline ? deadline : nil
-
-        switch mode {
-        case .add:
-            let item = TodoItem(
-                title: trimmed,
-                notes: notes.isEmpty ? nil : notes,
-                deadline: deadlineValue,
-                estimatedDuration: duration,
-                sortOrder: nextSortOrder()
-            )
-            modelContext.insert(item)
-
-        case .edit(let item):
-            item.title = trimmed
-            item.notes = notes.isEmpty ? nil : notes
-            item.deadline = deadlineValue
-            item.estimatedDuration = duration
-            if hasDuration {
-                if isStarted {
-                    if item.startedAt == nil {
-                        item.startedAt = .now
-                    }
-                } else {
-                    item.startedAt = nil
-                }
-            } else {
-                item.startedAt = nil
+        do {
+            switch mode {
+            case .add:
+                try repository.add(draft)
+            case .edit(let item):
+                try repository.update(item, with: draft)
             }
+            dismiss()
+        } catch {
+            // Keep sheet open so the user can retry; validation is also gated by the Save button.
         }
-
-        try? modelContext.save()
-        dismiss()
-    }
-
-    private func nextSortOrder() -> Int {
-        let descriptor = FetchDescriptor<TodoItem>(sortBy: [SortDescriptor(\.sortOrder, order: .reverse)])
-        let maxOrder = (try? modelContext.fetch(descriptor).first?.sortOrder) ?? 0
-        return maxOrder + 1
     }
 }

@@ -17,6 +17,10 @@ struct ContentView: View {
     @State private var editingItemID: UUID?
     @State private var appeared = false
 
+    private var repository: TodoRepository {
+        TodoRepository(context: modelContext)
+    }
+
     private var openItems: [TodoItem] {
         items.filter { !$0.isCompleted }
     }
@@ -113,12 +117,7 @@ struct ContentView: View {
     private func row(for item: TodoItem) -> some View {
         TodoRowView(item: item) {
             withAnimation(.easeInOut(duration: 0.25)) {
-                if item.isCompleted {
-                    item.markIncomplete()
-                } else {
-                    item.markCompleted()
-                }
-                try? modelContext.save()
+                try? repository.toggleCompletion(item)
             }
         }
         .listRowBackground(Color.clear)
@@ -138,8 +137,7 @@ struct ContentView: View {
             if !item.isCompleted {
                 Button {
                     withAnimation(.easeInOut(duration: 0.25)) {
-                        item.markCompleted()
-                        try? modelContext.save()
+                        try? repository.complete(item)
                     }
                 } label: {
                     Label("完成", systemImage: "checkmark")
@@ -148,8 +146,7 @@ struct ContentView: View {
 
                 if item.estimatedDuration != nil, item.startedAt == nil {
                     Button {
-                        item.start()
-                        try? modelContext.save()
+                        try? repository.start(item)
                     } label: {
                         Label("开始", systemImage: "play.fill")
                     }
@@ -160,17 +157,11 @@ struct ContentView: View {
         .contextMenu {
             if !item.isCompleted, item.estimatedDuration != nil, item.startedAt == nil {
                 Button("开始") {
-                    item.start()
-                    try? modelContext.save()
+                    try? repository.start(item)
                 }
             }
             Button(item.isCompleted ? "标为未完成" : "标为完成") {
-                if item.isCompleted {
-                    item.markIncomplete()
-                } else {
-                    item.markCompleted()
-                }
-                try? modelContext.save()
+                try? repository.toggleCompletion(item)
             }
             Button("编辑") {
                 editingItemID = item.id
@@ -191,8 +182,7 @@ struct ContentView: View {
 
     private func delete(_ item: TodoItem) {
         withAnimation(.easeInOut(duration: 0.2)) {
-            modelContext.delete(item)
-            try? modelContext.save()
+            try? repository.delete(item)
         }
     }
 }

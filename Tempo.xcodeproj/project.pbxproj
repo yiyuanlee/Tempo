@@ -11,6 +11,7 @@
 		A10000000000000000000002 /* TodoItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000002 /* TodoItem.swift */; };
 		A10000000000000000000003 /* ProgressCalculator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000003 /* ProgressCalculator.swift */; };
 		A10000000000000000000004 /* SharedModelContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000004 /* SharedModelContainer.swift */; };
+		A10000000000000000000014 /* TodoRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000014 /* TodoRepository.swift */; };
 		A10000000000000000000005 /* TempoTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000005 /* TempoTheme.swift */; };
 		A10000000000000000000006 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000006 /* ContentView.swift */; };
 		A10000000000000000000007 /* TodoRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000007 /* TodoRowView.swift */; };
@@ -32,6 +33,7 @@
 		A20000000000000000000002 /* TodoItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodoItem.swift; sourceTree = "<group>"; };
 		A20000000000000000000003 /* ProgressCalculator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressCalculator.swift; sourceTree = "<group>"; };
 		A20000000000000000000004 /* SharedModelContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedModelContainer.swift; sourceTree = "<group>"; };
+		A20000000000000000000014 /* TodoRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodoRepository.swift; sourceTree = "<group>"; };
 		A20000000000000000000005 /* TempoTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TempoTheme.swift; sourceTree = "<group>"; };
 		A20000000000000000000006 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		A20000000000000000000007 /* TodoRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodoRowView.swift; sourceTree = "<group>"; };
@@ -103,6 +105,7 @@
 			children = (
 				A20000000000000000000003 /* ProgressCalculator.swift */,
 				A20000000000000000000004 /* SharedModelContainer.swift */,
+				A20000000000000000000014 /* TodoRepository.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -215,6 +218,7 @@
 				A10000000000000000000002 /* TodoItem.swift in Sources */,
 				A10000000000000000000003 /* ProgressCalculator.swift in Sources */,
 				A10000000000000000000004 /* SharedModelContainer.swift in Sources */,
+				A10000000000000000000014 /* TodoRepository.swift in Sources */,
 				A10000000000000000000005 /* TempoTheme.swift in Sources */,
 				A10000000000000000000006 /* ContentView.swift in Sources */,
 				A10000000000000000000007 /* TodoRowView.swift in Sources */,

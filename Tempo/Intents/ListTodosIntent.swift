@@ -1,6 +1,5 @@
 import AppIntents
 import Foundation
-import SwiftData
 
 struct ListTodosIntent: AppIntent {
     static var title: LocalizedStringResource = "List Open Todos"
@@ -13,15 +12,7 @@ struct ListTodosIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult & ReturnsValue<[TodoEntity]> & ProvidesDialog {
-        let context = ModelContext(SharedModelContainer.shared)
-        let descriptor = FetchDescriptor<TodoItem>(
-            predicate: #Predicate { !$0.isCompleted },
-            sortBy: [
-                SortDescriptor(\.sortOrder, order: .reverse),
-                SortDescriptor(\.createdAt, order: .reverse)
-            ]
-        )
-        let items = try context.fetch(descriptor).map(TodoEntity.init)
+        let items = try TodoRepository.sharedStore().openItems().map(TodoEntity.init)
 
         let dialog: IntentDialog
         if items.isEmpty {

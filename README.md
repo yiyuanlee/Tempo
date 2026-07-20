@@ -70,6 +70,8 @@ Tempo/
     └── …
 ```
 
+写操作统一经 `Services/TodoRepository.swift`（UI 用同一 `modelContext`，Shortcuts 用 `TodoRepository.sharedStore()`）。
+
 ## 许可证
 
 私人项目，未声明开源许可证前请勿擅自再分发。
@@ -124,6 +126,8 @@ Tempo makes time left on each task visible at a glance:
 | Start Todo | Start the estimated-duration timer |
 | Complete Todo | Mark as done |
 | Delete Todo | Remove a todo |
+
+All writes go through `Services/TodoRepository.swift` (UI shares the SwiftUI `modelContext`; Shortcuts use `TodoRepository.sharedStore()`).
 
 ## License
 
