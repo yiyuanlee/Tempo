@@ -17,6 +17,17 @@ enum TempoTheme {
             endPoint: .bottom
         )
     }
+
+    static func color(for progressAccent: ProgressAccent) -> Color {
+        switch progressAccent {
+        case .accent:
+            return Self.accent
+        case .overdue:
+            return overdue
+        case .none:
+            return secondaryText
+        }
+    }
 }
 
 extension Color {

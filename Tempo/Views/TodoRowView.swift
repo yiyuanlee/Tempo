@@ -10,7 +10,7 @@ struct TodoRowView: View {
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
             let snapshot = ProgressCalculator.snapshot(for: item, now: context.date)
-            let barColor = ProgressCalculator.color(for: snapshot.accent)
+            let barColor = TempoTheme.color(for: snapshot.accent)
 
             HStack(alignment: .top, spacing: 14) {
                 Button(action: toggleComplete) {

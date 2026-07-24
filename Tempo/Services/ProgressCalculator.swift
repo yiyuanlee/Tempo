@@ -1,9 +1,14 @@
 import Foundation
-import SwiftUI
 
-enum ProgressKind {
+enum ProgressKind: Equatable {
     case deadline
     case duration
+    case none
+}
+
+enum ProgressAccent: Equatable {
+    case accent
+    case overdue
     case none
 }
 
@@ -14,12 +19,6 @@ struct ProgressSnapshot: Equatable {
     var isOverdue: Bool
     var accent: ProgressAccent
 
-    enum ProgressAccent: Equatable {
-        case accent
-        case overdue
-        case none
-    }
-
     static let empty = ProgressSnapshot(
         kind: .none,
         fraction: 0,
@@ -29,9 +28,46 @@ struct ProgressSnapshot: Equatable {
     )
 }
 
+/// Pure time-progress input — free of SwiftUI and persistence types.
+struct ProgressInput: Equatable {
+    var isCompleted: Bool
+    var createdAt: Date
+    var deadline: Date?
+    var estimatedDuration: TimeInterval?
+    var startedAt: Date?
+
+    init(
+        isCompleted: Bool,
+        createdAt: Date,
+        deadline: Date? = nil,
+        estimatedDuration: TimeInterval? = nil,
+        startedAt: Date? = nil
+    ) {
+        self.isCompleted = isCompleted
+        self.createdAt = createdAt
+        self.deadline = deadline
+        self.estimatedDuration = estimatedDuration
+        self.startedAt = startedAt
+    }
+
+    init(item: TodoItem) {
+        self.init(
+            isCompleted: item.isCompleted,
+            createdAt: item.createdAt,
+            deadline: item.deadline,
+            estimatedDuration: item.estimatedDuration,
+            startedAt: item.startedAt
+        )
+    }
+}
+
 enum ProgressCalculator {
     static func snapshot(for item: TodoItem, now: Date = .now) -> ProgressSnapshot {
-        if item.isCompleted {
+        snapshot(for: ProgressInput(item: item), now: now)
+    }
+
+    static func snapshot(for input: ProgressInput, now: Date = .now) -> ProgressSnapshot {
+        if input.isCompleted {
             return ProgressSnapshot(
                 kind: .none,
                 fraction: 1,
@@ -41,14 +77,14 @@ enum ProgressCalculator {
             )
         }
 
-        if let duration = item.estimatedDuration,
+        if let duration = input.estimatedDuration,
            duration > 0,
-           let startedAt = item.startedAt {
+           let startedAt = input.startedAt {
             return durationSnapshot(startedAt: startedAt, duration: duration, now: now)
         }
 
-        if let deadline = item.deadline {
-            return deadlineSnapshot(createdAt: item.createdAt, deadline: deadline, now: now)
+        if let deadline = input.deadline {
+            return deadlineSnapshot(createdAt: input.createdAt, deadline: deadline, now: now)
         }
 
         return .empty
@@ -121,16 +157,5 @@ enum ProgressCalculator {
             return "\(minutes)分\(seconds)秒"
         }
         return "\(seconds)秒"
-    }
-
-    static func color(for accent: ProgressSnapshot.ProgressAccent) -> Color {
-        switch accent {
-        case .accent:
-            return TempoTheme.accent
-        case .overdue:
-            return TempoTheme.overdue
-        case .none:
-            return TempoTheme.secondaryText
-        }
     }
 }
