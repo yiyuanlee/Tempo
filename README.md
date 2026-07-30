@@ -55,6 +55,7 @@ Tempo/
 ├── Models/TodoItem.swift
 ├── Services/ProgressCalculator.swift
 ├── Services/SharedModelContainer.swift
+├── Services/TodoRepository.swift
 ├── Theme/TempoTheme.swift
 ├── Views/
 │   ├── ContentView.swift
@@ -71,6 +72,31 @@ Tempo/
 ```
 
 写操作统一经 `Services/TodoRepository.swift`（UI 用同一 `modelContext`，Shortcuts 用 `TodoRepository.sharedStore()`）。
+进度计算经纯数据 `ProgressInput`，展示色由 `TempoTheme` 映射。
+
+## 改进建议
+
+按优先级排列，便于后续迭代：
+
+### 正确性与结构
+
+- **保存失败可见**：列表与编辑页仍有 `try?` / 空 `catch`，失败时应弹出提示而非静默忽略
+- **`id` 唯一约束**：为 `TodoItem.id` 添加 `@Attribute(.unique)`，避免 Shortcuts 按 UUID 查找歧义
+- **按 id 查询**：`TodoRepository.items(ids:)` 改为 `#Predicate`，避免全表扫描
+
+### 体验
+
+- **计时暂停 / 继续**：补充累计已用时字段与列表操作，避免只能进编辑页清空 `startedAt`
+- **备注与排序**：列表展示 `notes`；支持拖拽调整 `sortOrder`
+- **双时间维度**：同时有截止与已开始耗时时，增加次要文案或详情双进度条
+- **逾期编辑**：编辑页 `DatePicker` 放宽下限，便于修正已逾期事项
+
+### 质量与扩展
+
+- **单元测试**：为 `ProgressCalculator`（`ProgressInput`）与内存库下的 `TodoRepository` 增加测试 target
+- **App Group → Widget / 通知**：共享 store 后做桌面小组件与截止提醒
+- **Intent 文案统一**：Shortcuts 动作标题与描述统一中/英，或抽本地化表
+- **无障碍**：Dynamic Type、VoiceOver 标签，固定字号可逐步放开
 
 ## 许可证
 
@@ -128,6 +154,31 @@ Tempo makes time left on each task visible at a glance:
 | Delete Todo | Remove a todo |
 
 All writes go through `Services/TodoRepository.swift` (UI shares the SwiftUI `modelContext`; Shortcuts use `TodoRepository.sharedStore()`).
+Progress uses pure `ProgressInput`; colors are mapped in `TempoTheme`.
+
+## Improvement ideas
+
+Prioritized for future iteration:
+
+### Correctness & structure
+
+- **Surface save failures**: Replace silent `try?` / empty `catch` in list and edit flows with user-visible alerts
+- **Unique `id`**: Mark `TodoItem.id` with `@Attribute(.unique)` to avoid Shortcuts lookup ambiguity
+- **Predicate by id**: Change `TodoRepository.items(ids:)` to `#Predicate` instead of full-table scan
+
+### Experience
+
+- **Pause / resume timer**: Persist accumulated elapsed time; expose pause from the list (not only by clearing `startedAt` in edit)
+- **Notes & sorting**: Show `notes` in the list; allow drag-reorder via `sortOrder`
+- **Dual time dimensions**: When both deadline and an active duration exist, show secondary copy or dual bars in detail
+- **Overdue editing**: Relax the edit `DatePicker` lower bound so overdue deadlines can be corrected
+
+### Quality & platform
+
+- **Unit tests**: Cover `ProgressCalculator` (`ProgressInput`) and `TodoRepository` with an in-memory container
+- **App Group → Widget / notifications**: Share the store, then add home-screen widgets and deadline reminders
+- **Intent copy consistency**: Unify Shortcut titles/descriptions (or extract localization)
+- **Accessibility**: Dynamic Type and VoiceOver labels; ease fixed font sizes over time
 
 ## License
 
