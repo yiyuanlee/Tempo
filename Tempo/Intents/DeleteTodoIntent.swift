@@ -2,7 +2,7 @@ import AppIntents
 import Foundation
 
 struct DeleteTodoIntent: AppIntent {
-    static var title: LocalizedStringResource = "Delete Todo"
+    static var title: LocalizedStringResource = "删除待办"
     static var description = IntentDescription("删除一条 Tempo 待办。")
     static var openAppWhenRun = false
 

@@ -31,6 +31,15 @@ struct TempoShortcuts: AppShortcutsProvider {
                 systemImageName: "play.circle"
             ),
             AppShortcut(
+                intent: PauseTodoIntent(),
+                phrases: [
+                    "暂停\(.applicationName)待办",
+                    "Pause todo in \(.applicationName)"
+                ],
+                shortTitle: "暂停待办",
+                systemImageName: "pause.circle"
+            ),
+            AppShortcut(
                 intent: CompleteTodoIntent(),
                 phrases: [
                     "完成\(.applicationName)待办",

@@ -2,7 +2,7 @@ import AppIntents
 import Foundation
 
 struct AddTodoIntent: AppIntent {
-    static var title: LocalizedStringResource = "Add Todo"
+    static var title: LocalizedStringResource = "添加待办"
     static var description = IntentDescription("在 Tempo 中添加一条待办事项。")
     static var openAppWhenRun = false
 

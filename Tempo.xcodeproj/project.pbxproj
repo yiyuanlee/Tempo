@@ -21,6 +21,7 @@
 		A1000000000000000000000B /* AddTodoIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000B /* AddTodoIntent.swift */; };
 		A1000000000000000000000C /* ListTodosIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000C /* ListTodosIntent.swift */; };
 		A1000000000000000000000D /* StartTodoIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000D /* StartTodoIntent.swift */; };
+		A10000000000000000000015 /* PauseTodoIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000015 /* PauseTodoIntent.swift */; };
 		A1000000000000000000000E /* CompleteTodoIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000E /* CompleteTodoIntent.swift */; };
 		A1000000000000000000000F /* DeleteTodoIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000F /* DeleteTodoIntent.swift */; };
 		A10000000000000000000010 /* TempoIntentError.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000010 /* TempoIntentError.swift */; };
@@ -43,6 +44,7 @@
 		A2000000000000000000000B /* AddTodoIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddTodoIntent.swift; sourceTree = "<group>"; };
 		A2000000000000000000000C /* ListTodosIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListTodosIntent.swift; sourceTree = "<group>"; };
 		A2000000000000000000000D /* StartTodoIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StartTodoIntent.swift; sourceTree = "<group>"; };
+		A20000000000000000000015 /* PauseTodoIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PauseTodoIntent.swift; sourceTree = "<group>"; };
 		A2000000000000000000000E /* CompleteTodoIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompleteTodoIntent.swift; sourceTree = "<group>"; };
 		A2000000000000000000000F /* DeleteTodoIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeleteTodoIntent.swift; sourceTree = "<group>"; };
 		A20000000000000000000010 /* TempoIntentError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TempoIntentError.swift; sourceTree = "<group>"; };
@@ -136,6 +138,7 @@
 				A2000000000000000000000B /* AddTodoIntent.swift */,
 				A2000000000000000000000C /* ListTodosIntent.swift */,
 				A2000000000000000000000D /* StartTodoIntent.swift */,
+				A20000000000000000000015 /* PauseTodoIntent.swift */,
 				A2000000000000000000000E /* CompleteTodoIntent.swift */,
 				A2000000000000000000000F /* DeleteTodoIntent.swift */,
 				A20000000000000000000010 /* TempoIntentError.swift */,
@@ -228,6 +231,7 @@
 				A1000000000000000000000B /* AddTodoIntent.swift in Sources */,
 				A1000000000000000000000C /* ListTodosIntent.swift in Sources */,
 				A1000000000000000000000D /* StartTodoIntent.swift in Sources */,
+				A10000000000000000000015 /* PauseTodoIntent.swift in Sources */,
 				A1000000000000000000000E /* CompleteTodoIntent.swift in Sources */,
 				A1000000000000000000000F /* DeleteTodoIntent.swift in Sources */,
 				A10000000000000000000010 /* TempoIntentError.swift in Sources */,

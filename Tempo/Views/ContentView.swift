@@ -16,6 +16,8 @@ struct ContentView: View {
     @State private var showingAdd = false
     @State private var editingItemID: UUID?
     @State private var appeared = false
+    @State private var errorMessage: String?
+    @State private var editMode: EditMode = .inactive
 
     private var repository: TodoRepository {
         TodoRepository(context: modelContext)
@@ -46,6 +48,7 @@ struct ContentView: View {
                                 ForEach(openItems, id: \.id) { item in
                                     row(for: item)
                                 }
+                                .onMove(perform: moveOpenItems)
                             } header: {
                                 sectionHeader("进行中")
                             }
@@ -63,12 +66,24 @@ struct ContentView: View {
                     }
                     .listStyle(.plain)
                     .scrollContentBackground(.hidden)
+                    .environment(\.editMode, $editMode)
                     .opacity(appeared ? 1 : 0)
                     .offset(y: appeared ? 0 : 10)
                 }
             }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    if !openItems.isEmpty {
+                        Button(editMode == .active ? "完成" : "排序") {
+                            withAnimation {
+                                editMode = editMode == .active ? .inactive : .active
+                            }
+                        }
+                        .font(.system(size: 15, weight: .regular))
+                        .foregroundStyle(TempoTheme.secondaryText)
+                    }
+                }
                 ToolbarItem(placement: .principal) {
                     Text("Tempo")
                         .font(.system(size: 28, weight: .light))
@@ -83,6 +98,7 @@ struct ContentView: View {
                             .font(.system(size: 16, weight: .light))
                             .foregroundStyle(TempoTheme.accent)
                     }
+                    .accessibilityLabel("新建待办")
                 }
             }
             .toolbarBackground(TempoTheme.backgroundTop.opacity(0.92), for: .navigationBar)
@@ -105,6 +121,14 @@ struct ContentView: View {
                     }
                 }
             }
+            .alert("无法完成操作", isPresented: Binding(
+                get: { errorMessage != nil },
+                set: { if !$0 { errorMessage = nil } }
+            )) {
+                Button("好", role: .cancel) { errorMessage = nil }
+            } message: {
+                Text(errorMessage ?? "")
+            }
             .onAppear {
                 withAnimation(.easeOut(duration: 0.45)) {
                     appeared = true
@@ -117,13 +141,14 @@ struct ContentView: View {
     private func row(for item: TodoItem) -> some View {
         TodoRowView(item: item) {
             withAnimation(.easeInOut(duration: 0.25)) {
-                try? repository.toggleCompletion(item)
+                perform { try repository.toggleCompletion(item) }
             }
         }
         .listRowBackground(Color.clear)
         .listRowSeparatorTint(TempoTheme.divider)
         .contentShape(Rectangle())
         .onTapGesture {
+            guard editMode == .inactive else { return }
             editingItemID = item.id
         }
         .swipeActions(edge: .trailing, allowsFullSwipe: true) {
@@ -133,35 +158,50 @@ struct ContentView: View {
                 Label("删除", systemImage: "trash")
             }
         }
-        .swipeActions(edge: .leading, allowsFullSwipe: true) {
+        .swipeActions(edge: .leading, allowsFullSwipe: false) {
             if !item.isCompleted {
                 Button {
                     withAnimation(.easeInOut(duration: 0.25)) {
-                        try? repository.complete(item)
+                        perform { try repository.complete(item) }
                     }
                 } label: {
                     Label("完成", systemImage: "checkmark")
                 }
                 .tint(TempoTheme.accent)
 
-                if item.estimatedDuration != nil, item.startedAt == nil {
-                    Button {
-                        try? repository.start(item)
-                    } label: {
-                        Label("开始", systemImage: "play.fill")
+                if item.estimatedDuration != nil {
+                    if item.isTimerRunning {
+                        Button {
+                            perform { try repository.pause(item) }
+                        } label: {
+                            Label("暂停", systemImage: "pause.fill")
+                        }
+                        .tint(TempoTheme.secondaryText)
+                    } else {
+                        Button {
+                            perform { try repository.start(item) }
+                        } label: {
+                            Label(item.accumulatedDuration > 0 ? "继续" : "开始", systemImage: "play.fill")
+                        }
+                        .tint(TempoTheme.secondaryText)
                     }
-                    .tint(TempoTheme.secondaryText)
                 }
             }
         }
         .contextMenu {
-            if !item.isCompleted, item.estimatedDuration != nil, item.startedAt == nil {
-                Button("开始") {
-                    try? repository.start(item)
+            if !item.isCompleted, item.estimatedDuration != nil {
+                if item.isTimerRunning {
+                    Button("暂停") {
+                        perform { try repository.pause(item) }
+                    }
+                } else {
+                    Button(item.accumulatedDuration > 0 ? "继续" : "开始") {
+                        perform { try repository.start(item) }
+                    }
                 }
             }
             Button(item.isCompleted ? "标为未完成" : "标为完成") {
-                try? repository.toggleCompletion(item)
+                perform { try repository.toggleCompletion(item) }
             }
             Button("编辑") {
                 editingItemID = item.id
@@ -182,7 +222,23 @@ struct ContentView: View {
 
     private func delete(_ item: TodoItem) {
         withAnimation(.easeInOut(duration: 0.2)) {
-            try? repository.delete(item)
+            perform { try repository.delete(item) }
+        }
+    }
+
+    private func moveOpenItems(from source: IndexSet, to destination: Int) {
+        perform {
+            try repository.moveOpenItems(openItems, from: source, to: destination)
+        }
+    }
+
+    private func perform(_ action: () throws -> Void) {
+        do {
+            try action()
+        } catch let error as TodoRepositoryError {
+            errorMessage = error.errorDescription
+        } catch {
+            errorMessage = error.localizedDescription
         }
     }
 }

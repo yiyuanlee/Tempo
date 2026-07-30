@@ -2,7 +2,7 @@ import AppIntents
 import Foundation
 
 struct CompleteTodoIntent: AppIntent {
-    static var title: LocalizedStringResource = "Complete Todo"
+    static var title: LocalizedStringResource = "完成待办"
     static var description = IntentDescription("将 Tempo 待办标记为完成。")
     static var openAppWhenRun = false
 

@@ -2,8 +2,8 @@ import AppIntents
 import Foundation
 
 struct StartTodoIntent: AppIntent {
-    static var title: LocalizedStringResource = "Start Todo"
-    static var description = IntentDescription("开始一条待办的预估耗时计时。")
+    static var title: LocalizedStringResource = "开始或继续待办"
+    static var description = IntentDescription("开始或继续一条待办的预估耗时计时。")
     static var openAppWhenRun = false
 
     @Parameter(title: "待办")
@@ -16,6 +16,7 @@ struct StartTodoIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
         let item = try TodoRepository.sharedStore().start(id: todo.id)
-        return .result(dialog: IntentDialog("已开始「\(item.title)」"))
+        let phrase = item.accumulatedDuration > 0 ? "已继续" : "已开始"
+        return .result(dialog: IntentDialog("\(phrase)「\(item.title)」"))
     }
 }

@@ -19,6 +19,7 @@ struct AddEditTodoView: View {
     @State private var hasDuration = false
     @State private var durationMinutes: Int = 30
     @State private var isStarted = false
+    @State private var errorMessage: String?
 
     private var repository: TodoRepository {
         TodoRepository(context: modelContext)
@@ -31,6 +32,14 @@ struct AddEditTodoView: View {
 
     private var navigationTitle: String {
         isEditing ? "编辑" : "新建"
+    }
+
+    /// Allow past dates when editing an already-overdue item.
+    private var deadlineRange: PartialRangeFrom<Date> {
+        if case .edit(let item) = mode, let existing = item.deadline, existing < Date() {
+            return existing...
+        }
+        return Date()...
     }
 
     var body: some View {
@@ -55,7 +64,7 @@ struct AddEditTodoView: View {
                         DatePicker(
                             "截止",
                             selection: $deadline,
-                            in: Date()...,
+                            in: deadlineRange,
                             displayedComponents: [.date, .hourAndMinute]
                         )
                         .foregroundStyle(TempoTheme.primaryText)
@@ -79,7 +88,7 @@ struct AddEditTodoView: View {
                         .foregroundStyle(TempoTheme.primaryText)
 
                         if isEditing {
-                            Toggle("已开始", isOn: $isStarted)
+                            Toggle("正在计时", isOn: $isStarted)
                                 .tint(TempoTheme.accent)
                                 .foregroundStyle(TempoTheme.primaryText)
                         }
@@ -104,6 +113,14 @@ struct AddEditTodoView: View {
             }
             .toolbarBackground(TempoTheme.backgroundTop, for: .navigationBar)
             .toolbarColorScheme(.dark, for: .navigationBar)
+            .alert("无法保存", isPresented: Binding(
+                get: { errorMessage != nil },
+                set: { if !$0 { errorMessage = nil } }
+            )) {
+                Button("好", role: .cancel) { errorMessage = nil }
+            } message: {
+                Text(errorMessage ?? "")
+            }
             .onAppear(perform: hydrate)
         }
     }
@@ -118,7 +135,7 @@ struct AddEditTodoView: View {
         if let duration = item.estimatedDuration {
             durationMinutes = max(5, Int((duration / 60).rounded()))
         }
-        isStarted = item.startedAt != nil
+        isStarted = item.isTimerRunning
     }
 
     private func save() {
@@ -138,8 +155,10 @@ struct AddEditTodoView: View {
                 try repository.update(item, with: draft)
             }
             dismiss()
+        } catch let error as TodoRepositoryError {
+            errorMessage = error.errorDescription
         } catch {
-            // Keep sheet open so the user can retry; validation is also gated by the Save button.
+            errorMessage = error.localizedDescription
         }
     }
 }

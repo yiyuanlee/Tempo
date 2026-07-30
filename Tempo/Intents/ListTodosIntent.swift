@@ -2,7 +2,7 @@ import AppIntents
 import Foundation
 
 struct ListTodosIntent: AppIntent {
-    static var title: LocalizedStringResource = "List Open Todos"
+    static var title: LocalizedStringResource = "列出未完成待办"
     static var description = IntentDescription("列出 Tempo 中未完成的待办。")
     static var openAppWhenRun = false
 
